@@ -320,7 +320,7 @@ a.av{text-decoration:none;cursor:pointer}
 
 .dsb-bar{display:flex;align-items:center;gap:14px;padding:11px 0}
 .dsb-rank{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:#E3EFE8;color:#3F6F5A;font-size:13px;font-weight:800}
-.dsb-rank.top{background:linear-gradient(145deg,#6AA88C,#2F6B55);color:#fff}
+.dsb-rank.first{background:linear-gradient(145deg,#6AA88C,#2F6B55);color:#fff}
 .dsb-barbody{flex:1;min-width:0}
 .dsb-barrow{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:14px;font-weight:700;color:#1F3D32}
 .dsb-barrow em{font-style:normal;font-weight:800;color:#2F8F77}

@@ -171,7 +171,7 @@ function TopAssets({ list }) {
         const v = Math.min(100, pct !== null ? Math.round(Number(pct)) : Math.round(count(r) / max * 100));
         return (
           <div className="dsb-bar" key={i}>
-            <span className={"dsb-rank" + (i === 0 ? " top" : "")}>{i + 1}</span>
+            <span className={"dsb-rank" + (i === 0 ? " first" : "")}>{i + 1}</span>
             <div className="dsb-barbody">
               <div className="dsb-barrow"><span>{name}</span><em>{v}%</em></div>
               <div className="dsb-track"><div className="dsb-fill" style={{ width: v + "%" }} /></div>
