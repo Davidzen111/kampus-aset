@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { useLoad, todayISO, ASSET_BADGE, catOf } from "../../utils";
+import { useLoad, ASSET_BADGE, catOf } from "../../utils";
 import { Icon, AssetThumb } from "../../components/ui";
 
 const PAKAI_FOTO = true;
@@ -166,18 +166,16 @@ function CardSkeleton() {
 export default function CariAset() {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
-  const [date, setDate] = useState("");
 
-  // Jika tanggal dipilih, server hanya mengirim aset yang bebas pada tanggal itu
-  const [assets] = useLoad(date ? `/assets?available_on=${date}` : "/assets");
+  const [assets] = useLoad("/assets");
 
   const cats = useMemo(() => [...new Set((assets || []).map(catOf).filter(Boolean))].sort(), [assets]);
   const list = (assets || []).filter(a =>
     (!q || String(a.name || "").toLowerCase().includes(q.trim().toLowerCase())) &&
     (!cat || catOf(a) === cat));
 
-  const active = q || cat || date;
-  const reset = () => { setQ(""); setCat(""); setDate(""); };
+  const active = q || cat;
+  const reset = () => { setQ(""); setCat(""); };
 
   return (
     <>
@@ -194,11 +192,6 @@ export default function CariAset() {
             {cats.map(c => <option key={c} value={c}>{c}</option>)}
           </select>
         </label>
-        <label className="ca-field dt">
-          <Icon n="cal" />
-          <input type="date" min={todayISO()} value={date} onChange={e => setDate(e.target.value)}
-            title="Pilih tanggal untuk hanya menampilkan aset yang tersedia" aria-label="Tanggal" />
-        </label>
         {active && <button type="button" className="ca-reset" onClick={reset}><Icon n="x" />Reset</button>}
       </div>
 
@@ -209,7 +202,7 @@ export default function CariAset() {
             <div className="ca-empty">
               <span className="ca-empty-ic"><Icon n="search" /></span>
               <b>{assets.length || active ? "Aset tidak ditemukan" : "Belum ada aset"}</b>
-              <p>{assets.length || active ? "Coba ubah kata kunci, kategori, atau tanggal." : "Aset kampus yang bisa dipinjam akan tampil di sini."}</p>
+              <p>{assets.length || active ? "Coba ubah kata kunci atau kategori." : "Aset kampus yang bisa dipinjam akan tampil di sini."}</p>
               {active && <button type="button" className="ca-reset solid" onClick={reset}>Reset pencarian</button>}
             </div>
           )
