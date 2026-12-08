@@ -21,7 +21,6 @@ def register(data: RegisterRequest, db: Session = Depends(get_db)):
     if db.query(User).filter(User.email == email).first():
         raise HTTPException(status.HTTP_409_CONFLICT, "Email sudah terdaftar")
 
-    # Role dipilih saat register: "user" atau "admin"
     is_admin = data.role == "admin"
 
     user = User(
@@ -32,17 +31,14 @@ def register(data: RegisterRequest, db: Session = Depends(get_db)):
         program_studi=data.program_studi,
         phone=data.phone,
         is_admin=is_admin,
-        # Admin langsung aktif; User umum menunggu verifikasi Admin
         account_status="approved" if is_admin else "pending",
     )
     db.add(user)
-    db.flush()  # agar user.id terisi sebelum commit
-
+    db.flush()  
     if is_admin:
         db.commit()
         return {"message": "Pendaftaran admin berhasil. Silakan login."}
 
-    # Notifikasi ke semua Admin aktif (sesuai sequence diagram Gambar 31)
     admins = db.query(User).filter(
         User.is_admin.is_(True), User.account_status == "approved"
     ).all()
@@ -87,7 +83,7 @@ def logout(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    # Idempoten: kalau jti sudah tercatat, get_token_payload sudah menolak (401)
+    
     db.add(RevokedToken(
         jti=payload["jti"],
         expires_at=datetime.fromtimestamp(payload["exp"], tz=timezone.utc).replace(tzinfo=None),

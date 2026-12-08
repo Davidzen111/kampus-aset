@@ -39,7 +39,6 @@ def build_report(db: Session, dari: date, sampai: date) -> dict:
         .all()
     )
 
-    # Semua bulan dalam periode diisi, termasuk yang jumlahnya 0
     per_bulan: dict[str, int] = {}
     y, m = dari.year, dari.month
     while (y, m) <= (sampai.year, sampai.month):

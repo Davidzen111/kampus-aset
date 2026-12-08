@@ -21,7 +21,7 @@ export default function Register() {
   const [v, setV] = useState(EMPTY);
   const [agree, setAgree] = useState(true);
   const [errors, setErrors] = useState({});
-  const [alert, setAlert] = useState(null); // { type: "ok" | "error", msg }
+  const [alert, setAlert] = useState(null); 
   const [loading, setLoading] = useState(false);
   const set = k => e => setV(s => ({ ...s, [k]: e.target.value }));
 

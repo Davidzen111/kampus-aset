@@ -16,7 +16,6 @@ class Loan(Base):
     tanggal_kembali_rencana = Column(Date, nullable=False)
     keperluan = Column(Text, nullable=False)
 
-    # Diunggah User saat mengajukan peminjaman
     foto_kondisi_awal = Column(String(255), nullable=False)
     catatan_awal = Column(Text)
 
@@ -24,7 +23,7 @@ class Loan(Base):
     approved_by = Column(Integer, ForeignKey("users.id", ondelete="RESTRICT"))
     approved_at = Column(DateTime)
 
-    # Diisi saat pengembalian
+
     tanggal_kembali_aktual = Column(Date)
     foto_kondisi_akhir = Column(String(255))
     catatan_akhir = Column(Text)

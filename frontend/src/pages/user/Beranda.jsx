@@ -117,7 +117,7 @@ function Skeleton({ rows = 3 }) {
 
 export default function Beranda() {
   const { me } = useOutletContext();
-  const [loans, setLoans] = useState(null);     // null = memuat, false = gagal
+  const [loans, setLoans] = useState(null);     
   const [notifs, setNotifs] = useState(null);
 
   useEffect(() => {

@@ -219,7 +219,6 @@ const CARDS = [
   { id: "sKembali", label: "Menunggu verifikasi kembali", icon: "clock", tone: "orange", sub: "Cek kondisi aset", to: "/admin/pengembalian" },
 ];
 
-// Cari angka pendukung (mis. "tersedia", "aktif") di respons backend.
 const extra = (flat, test) => {
   for (const [k, v] of Object.entries(flat)) if (isNum(v) && test(k)) return Number(v);
   return null;

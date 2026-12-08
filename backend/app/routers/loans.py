@@ -98,7 +98,6 @@ async def create_loan(
 
 
 # ---------- User: lihat milik sendiri ----------
-# Harus di atas /{loan_id} agar "mine" tidak dibaca sebagai id.
 
 @router.get("/mine", response_model=list[LoanResponse])
 def my_loans(

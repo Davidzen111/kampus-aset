@@ -8,14 +8,12 @@ ALLOWED_TYPES = {
     "image/png": ".png",
     "image/webp": ".webp",
 }
-# Batas body request di Vercel sekitar 4,5 MB, jadi 4 MB agar aman
 MAX_SIZE = 4 * 1024 * 1024
 
 BLOB_HOST = "blob.vercel-storage.com"
 
 
 def _url_dari(hasil) -> str:
-    # Tahan terhadap perbedaan bentuk hasil (objek atau dict)
     url = getattr(hasil, "url", None)
     if url is None and isinstance(hasil, dict):
         url = hasil.get("url")
@@ -40,7 +38,7 @@ async def save_image(file: UploadFile, subfolder: str) -> str:
 
     pathname = f"{subfolder}/{uuid.uuid4().hex}{ext}"
     try:
-        client = AsyncBlobClient()  # membaca BLOB_READ_WRITE_TOKEN otomatis
+        client = AsyncBlobClient()  
         hasil = await client.put(
             pathname, content, access="public", content_type=file.content_type
         )
@@ -53,7 +51,6 @@ async def save_image(file: UploadFile, subfolder: str) -> str:
 
 
 def delete_image(url: str | None) -> None:
-    # Hanya hapus URL Blob. Path lama "/uploads/..." diabaikan.
     if not url or BLOB_HOST not in url:
         return
     try:

@@ -25,6 +25,7 @@ const CheckIco = () => <Ico><path d="m5 12.5 4.5 4.5L19 7.5" /></Ico>;
 const ClockIco = () => <Ico><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></Ico>;
 const XIco = () => <Ico><path d="M6 6l12 12M18 6 6 18" /></Ico>;
 const ArrowURIco = () => <Ico><path d="M7 17 17 7M8 7h9v9" /></Ico>;
+const WarnIco = () => <Ico><path d="M12 3 2.5 20h19L12 3Z" /><path d="M12 10v4M12 17.5v.01" /></Ico>;
 
 /* ---------- Ilustrasi kondisi kosong ---------- */
 function EmptyArt() {
@@ -103,6 +104,23 @@ const SectionHead = ({ icon, title, count }) => (
   </div>
 );
 
+/* Peringatan wajib kembali tepat waktu */
+function LateWarning() {
+  return (
+    <div className="pk-warn" role="note">
+      <span className="pk-warn-ic"><WarnIco /></span>
+      <div>
+        <b>Perhatian: kembalikan aset tepat waktu</b>
+        <ul>
+          <li>Aset wajib dikembalikan paling lambat pada <b>batas kembali</b> yang tertera.</li>
+          <li>Keterlambatan dapat menyebabkan <b>akun Anda dinonaktifkan</b> sementara dan peminjaman baru ditangguhkan sampai aset dikembalikan.</li>
+          <li>Pengembalian dianggap selesai setelah <b>diverifikasi Admin</b>, jadi ajukan sebelum batas waktu.</li>
+        </ul>
+      </div>
+    </div>
+  );
+}
+
 function Steps({ status }) {
   const acc = status === "diterima";
   const rej = status === "ditolak";
@@ -130,6 +148,8 @@ function ReturnDialog({ loan, onClose, onDone }) {
   const [err, setErr] = useState("");
   const [sending, setSending] = useState(false);
 
+  const overdue = dayKey(loan.tanggal_kembali_rencana) < dayKey(new Date());
+
   const send = async () => {
     const fd = new FormData();
     fd.append("foto_kondisi_akhir", file);
@@ -148,6 +168,14 @@ function ReturnDialog({ loan, onClose, onDone }) {
         <h3>Unggah Bukti Pengembalian</h3>
         <p className="muted">{loan.asset?.name} • Batas: {fmtDate(loan.tanggal_kembali_rencana)}</p>
         <p>Unggah foto kondisi fisik aset terkini untuk verifikasi dan serah terima bersama staf pengelola aset.</p>
+        <p className={`pk-dlg-warn ${overdue ? "late" : ""}`} role="note">
+          <WarnIco />
+          <span>
+            {overdue
+              ? "Pengembalian ini sudah melewati batas waktu. Segera serahkan aset ke staf pengelola; akun Anda dapat dinonaktifkan."
+              : "Pengembalian terlambat dapat mengakibatkan akun Anda dinonaktifkan. Pastikan aset diserahkan ke staf pengelola sebelum batas waktu."}
+          </span>
+        </p>
         <PhotoPicker file={file} onChange={setFile} label="Klik atau seret foto kondisi aset (JPG, PNG, WEBP, maks. 5 MB)" />
         <textarea className="note-in" placeholder="Catatan kondisi akhir (opsional), mis. aset bersih dan lengkap" value={note} onChange={e => setNote(e.target.value)} />
         {err && <p className="ferr" style={{ whiteSpace: "pre-line" }}>{err}</p>}
@@ -216,6 +244,7 @@ export default function Pengembalian() {
     <>
       {/* ===== Siap dikembalikan ===== */}
       <SectionHead icon={<ReturnIco />} title="Siap Dikembalikan" count={ready.length} />
+      <LateWarning />
       {loans === null ? <div className="pk-panel pk-load">Memuat…</div>
         : !ready.length ? (
           <div className="pk-panel">
@@ -226,11 +255,18 @@ export default function Pengembalian() {
           <div className="pk-list">
             {ready.map((l, i) => {
               const notStarted = dayKey(l.tanggal_pinjam) > dayKey(new Date());
+              const overdue = !notStarted && dayKey(l.tanggal_kembali_rencana) < dayKey(new Date());
               const hint = notStarted ? `Mulai ${fmtDate(l.tanggal_pinjam)} · ` : l.status_pengembalian === "ditolak" ? "Pengembalian ditolak, ajukan ulang · " : "";
               return (
-                <div className="pk-item" key={l.id} style={{ "--i": i }}>
+                <div className={`pk-item ${overdue ? "overdue" : ""}`} key={l.id} style={{ "--i": i }}>
                   <Thumb l={l} />
-                  <div className="pk-info"><b>{l.asset?.name}</b><small><CalIco />{hint}Batas kembali: {fmtDate(l.tanggal_kembali_rencana)}</small></div>
+                  <div className="pk-info">
+                    <b>{l.asset?.name}</b>
+                    <small>
+                      <CalIco />{hint}Batas kembali: {fmtDate(l.tanggal_kembali_rencana)}
+                      {overdue && <Badge cls="r">Terlambat</Badge>}
+                    </small>
+                  </div>
                   <button className="pk-btn" disabled={notStarted} onClick={() => setTarget(l)}><ReturnIco />Ajukan Pengembalian</button>
                 </div>
               );

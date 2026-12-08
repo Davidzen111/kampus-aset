@@ -65,7 +65,6 @@ def admin_dashboard(admin: User = Depends(require_admin), db: Session = Depends(
     akun_pending = _count(db, User.id, User.account_status == "pending")
     menunggu_verifikasi = _count(db, Loan.id, Loan.status_pengembalian == "menunggu_verifikasi")
 
-    # Aset paling sering dipinjam (peminjaman yang pernah disetujui)
     valid = Loan.status.in_(["disetujui", "dikembalikan"])
     total_valid = _count(db, Loan.id, valid)
     top_rows = (

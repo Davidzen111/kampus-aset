@@ -31,7 +31,7 @@ const ListIco = () => <Ico><rect x="5" y="4" width="14" height="17" rx="3" /><pa
 const BoxIco = () => <Ico><path d="M12 3 4 7.5v9L12 21l8-4.5v-9Z" /><path d="m4 7.5 8 4.5 8-4.5M12 12v9" /></Ico>;
 const BadgeIco = () => <Ico><circle cx="12" cy="9" r="5" /><path d="m9 13.5-1.5 7L12 18l4.5 2.5-1.5-7" /></Ico>;
 
-// Dipakai bersama oleh /admin/profil dan /user/profil
+
 export default function Profil() {
   const { me, setMe, badge = {} } = useOutletContext();
   const admin = !!me.is_admin;

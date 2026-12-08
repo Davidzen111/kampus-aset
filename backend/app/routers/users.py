@@ -20,8 +20,6 @@ def get_user_or_404(db: Session, user_id: int) -> User:
     return user
 
 
-# ---------- Profil sendiri (User & Admin) ----------
-# Didefinisikan SEBELUM /{user_id} agar "me" tidak dianggap sebagai id.
 
 @router.put("/me", response_model=UserResponse)
 def update_my_profile(
@@ -31,7 +29,7 @@ def update_my_profile(
 ):
     updates = data.model_dump(exclude_unset=True)
     if updates.get("name") is None:
-        updates.pop("name", None)  # name wajib, tidak boleh dikosongkan
+        updates.pop("name", None)  
 
     for field, value in updates.items():
         setattr(current_user, field, value)
@@ -47,7 +45,7 @@ async def upload_my_photo(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    new_url = await save_image(foto, "profiles")  # kirim ke Vercel Blob
+    new_url = await save_image(foto, "profiles")  
     old = current_user.photo_url
 
     current_user.photo_url = new_url
@@ -58,7 +56,7 @@ async def upload_my_photo(
         delete_image(new_url)
         raise
 
-    delete_image(old)  # hapus foto lama hanya setelah commit berhasil
+    delete_image(old)  
     db.refresh(current_user)
     return current_user
 

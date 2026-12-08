@@ -173,7 +173,7 @@ export default function CariAset() {
   const list = (assets || []).filter(a =>
     (!q || String(a.name || "").toLowerCase().includes(q.trim().toLowerCase())) &&
     (!cat || catOf(a) === cat) &&
-    (!date || a.status === "tersedia"));   // filter tanggal: hanya aset berstatus tersedia
+    (!date || a.status === "tersedia"));   
 
   const active = q || cat || date;
   const reset = () => { setQ(""); setCat(""); setDate(""); };

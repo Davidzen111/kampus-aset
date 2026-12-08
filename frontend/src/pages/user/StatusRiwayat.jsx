@@ -46,7 +46,7 @@ const Skeleton = () => (
 
 function Row({ l, i, onCancel, busy }) {
   const [label, cls] = loanBadge(l);
-  const canCancel = loanStatus(l) === "menunggu"; // hanya yang belum diproses admin
+  const canCancel = loanStatus(l) === "menunggu"; 
   return (
     <div className={`sr-item ${cls || ""}`} style={{ "--i": i }}>
       <div className="sr-thumb"><AssetThumb asset={l.asset || {}} /></div>

@@ -7,7 +7,7 @@ from pydantic import BaseModel, EmailStr, Field, ConfigDict
 class RegisterRequest(BaseModel):
     name: str = Field(min_length=2, max_length=150)
     email: EmailStr
-    password: str = Field(min_length=8, max_length=72)  # batas bcrypt 72 byte
+    password: str = Field(min_length=8, max_length=72)  
     nim_nip: str | None = Field(default=None, max_length=50)
     program_studi: str | None = Field(default=None, max_length=150)
     phone: str | None = Field(default=None, max_length=20)

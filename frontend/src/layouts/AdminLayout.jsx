@@ -44,7 +44,7 @@ function SideArt() {
 
 function AdminSidebar({ badge }) {
   const logout = async () => {
-    try { await api("/auth/logout", { method: "POST" }); } catch { /* abaikan */ }
+    try { await api("/auth/logout", { method: "POST" }); } catch {  }
     clearSession();
     goTo(ROUTES.login);
   };

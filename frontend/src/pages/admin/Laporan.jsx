@@ -4,7 +4,7 @@ import { toast } from "../../components/dialogs";
 import { Icon } from "../../components/ui";
 
 const BLN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-const bln = k => BLN[+k.slice(5, 7) - 1];   // "2026-05" -> "Mei"
+const bln = k => BLN[+k.slice(5, 7) - 1];   
 const thn = k => k.slice(0, 4);
 const pct = v => String(v).replace(".", ",") + "%";
 
