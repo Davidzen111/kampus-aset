@@ -1,3 +1,4 @@
+from datetime import date as date_type
 from typing import Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
@@ -27,6 +28,7 @@ def list_assets(
     search: str | None = None,
     category: str | None = None,
     status_aset: Literal["tersedia", "dipinjam", "maintenance"] | None = None,
+    available_on: date_type | None = None,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -37,6 +39,22 @@ def list_assets(
         query = query.filter(Asset.category == category)
     if status_aset:
         query = query.filter(Asset.status == status_aset)
+
+    if available_on:
+        # Aset yang sudah dibooking/dipinjam dengan jadwal menimpa tanggal tersebut
+        bentrok = (
+            db.query(Loan.asset_id)
+            .filter(
+                Loan.status.in_(["menunggu", "disetujui"]),
+                Loan.tanggal_pinjam <= available_on,
+                Loan.tanggal_kembali_rencana >= available_on,
+            )
+        )
+        query = query.filter(
+            Asset.status != "maintenance",
+            ~Asset.id.in_(bentrok),
+        )
+
     return query.order_by(Asset.created_at.desc()).all()
 
 
@@ -101,7 +119,7 @@ async def create_asset(
         db.commit()
     except Exception:
         db.rollback()
-        delete_image(photo_url)  
+        delete_image(photo_url)
         raise
     db.refresh(asset)
     return asset
@@ -151,7 +169,7 @@ async def update_asset(
         delete_image(new_photo)
         raise
 
-    delete_image(old_photo)  
+    delete_image(old_photo)
     db.refresh(asset)
     return asset
 
@@ -174,7 +192,7 @@ def delete_asset(
                 "Aset memiliki riwayat peminjaman dan tidak dapat dihapus. "
                 "Ubah statusnya menjadi 'maintenance'.",
             )
-    
+
         if asset.status == "dipinjam" or loans.filter(
             Loan.status.in_(["menunggu", "disetujui"])
         ).first():

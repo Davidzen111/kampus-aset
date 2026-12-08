@@ -164,16 +164,17 @@ function CardSkeleton() {
 }
 
 export default function CariAset() {
-  const [assets] = useLoad("/assets");
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
   const [date, setDate] = useState("");
 
+  // Jika tanggal dipilih, server hanya mengirim aset yang bebas pada tanggal itu
+  const [assets] = useLoad(date ? `/assets?available_on=${date}` : "/assets");
+
   const cats = useMemo(() => [...new Set((assets || []).map(catOf).filter(Boolean))].sort(), [assets]);
   const list = (assets || []).filter(a =>
     (!q || String(a.name || "").toLowerCase().includes(q.trim().toLowerCase())) &&
-    (!cat || catOf(a) === cat) &&
-    (!date || a.status === "tersedia"));   
+    (!cat || catOf(a) === cat));
 
   const active = q || cat || date;
   const reset = () => { setQ(""); setCat(""); setDate(""); };
@@ -207,8 +208,8 @@ export default function CariAset() {
           : !list.length ? (
             <div className="ca-empty">
               <span className="ca-empty-ic"><Icon n="search" /></span>
-              <b>{assets.length ? "Aset tidak ditemukan" : "Belum ada aset"}</b>
-              <p>{assets.length ? "Coba ubah kata kunci atau pilih kategori lain." : "Aset kampus yang bisa dipinjam akan tampil di sini."}</p>
+              <b>{assets.length || active ? "Aset tidak ditemukan" : "Belum ada aset"}</b>
+              <p>{assets.length || active ? "Coba ubah kata kunci, kategori, atau tanggal." : "Aset kampus yang bisa dipinjam akan tampil di sini."}</p>
               {active && <button type="button" className="ca-reset solid" onClick={reset}>Reset pencarian</button>}
             </div>
           )
